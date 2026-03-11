@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestionsVotes - Plateforme de votes collaborative</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .logo span {
+            color: #764ba2;
+        }
+
+        .users-online {
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: #28a745;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .current-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .user-badge.admin {
+            background: #ff4757;
+            color: white;
+        }
+
+        .user-badge.user {
+            background: #667eea;
+            color: white;
+        }
+
+        .login-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .login-form input {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .login-form button {
+            padding: 8px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .login-form button:hover {
+            background: #5a67d8;
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .admin-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .admin-panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .toggle-vote {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .vote-status {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .status-open {
+            color: #28a745;
+        }
+
+        .status-closed {
+            color: #dc3545;
+        }
+
+        .admin-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .admin-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .admin-btn.danger {
+            background: #ff4757;
+            color: white;
+        }
+
+        .admin-btn.danger:hover {
+            background: #ff6b81;
+            transform: translateY(-2px);
+        }
+
+        .admin-btn.warning {
+            background: #ffa502;
+            color: white;
+        }
+
+        .admin-btn.warning:hover {
+            background: #ffb142;
+            transform: translateY(-2px);
+        }
+
+        .admin-btn.info {
+            background: #667eea;
+            color: white;
+        }
+
+        .admin-btn.info:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .admin-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .question-form {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .question-form h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .question-form input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .question-form button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .question-form button:hover:not(:disabled) {
+            background: #5a67d8;
+        }
+
+        .question-form button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .users-list {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .users-list h3 {
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-name {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .admin-tag {
+            background: #ff4757;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .questions-list {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .questions-list h3 {
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-item {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .question-item.highlighted {
+            border-color: #ffd700;
+            background: #fff9e6;
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .question-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            flex: 1;
+        }
+
+        .question-votes {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .vote-count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .vote-btn {
+            padding: 8px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vote-btn:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .vote-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .vote-btn.voted {
+            background: #28a745;
+        }
+
+        .delete-btn {
+            padding: 8px 15px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #ff6b81;
+            transform: translateY(-2px);
+        }
+
+        .question-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .highlight-badge {
+            background: #ffd700;
+            color: #333;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .voters-list {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .no-questions {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .connection-status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            background: #f8f9fa;
+            color: #6c757d;
+        }
+
+        .last-update {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .modal-content p {
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .modal-btn.confirm {
+            background: #ff4757;
+            color: white;
+        }
+
+        .modal-btn.cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Questions<span>Votes</span></div>
+            <div class="users-online">
+                <span class="online-dot"></span>
+                <span id="onlineCount">0</span> utilisateur(s) en ligne
+            </div>
+            <div class="user-info" id="userInfo">
+                <!-- User info will be inserted here by JavaScript -->
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="left-column">
+                <div id="adminPanel" style="display: none;">
+                    <div class="admin-panel">
+                        <h2>🔧 Panneau d'administration</h2>
+                        <div class="admin-controls">
+                            <div class="toggle-vote">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="voteToggle">
+                                    <span class="slider"></span>
+                                </label>
+                                <span class="vote-status" id="voteStatus">Votes fermés</span>
+                            </div>
+                            
+                            <div class="admin-actions">
+                                <button class="admin-btn warning" onclick="closeAllVotes()" id="closeAllVotesBtn">
+                                    🔒 Fermer tous les votes
+                                </button>
+                                <button class="admin-btn danger" onclick="showResetModal()">
+                                    🔄 Réinitialiser tout
+                                </button>
+                            </div>
+                            <p class="vote-status" id="globalVoteStatus"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-form">
+                    <h3>📝 Poser une question</h3>
+                    <input type="text" id="questionInput" placeholder="Votre question ici..." maxlength="200">
+                    <button id="askQuestionBtn">Poser la question</button>
+                </div>
+
+                <div class="questions-list">
+                    <h3>📊 Questions en attente <span id="questionsCount">(0)</span></h3>
+                    <div id="questionsContainer">
+                        <!-- Questions will be inserted here by JavaScript -->
+                    </div>
+                    <div class="last-update" id="lastUpdate"></div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="users-list">
+                    <h3>👥 Utilisateurs connectés <span id="onlineUsersCount">(0)</span></h3>
+                    <div id="usersContainer">
+                        <!-- Connected users will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            © 2026 QuestionsVotes - La voix du peuple - Mise à jour en temps réel
+        </footer>
+    </div>
+
+    <!-- Modal de confirmation pour la réinitialisation -->
+    <div id="resetModal" class="modal">
+        <div class="modal-content">
+            <h3>⚠️ Confirmation</h3>
+            <p>Êtes-vous sûr de vouloir réinitialiser toutes les questions et tous les votes ? Cette action est irréversible.</p>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" onclick="hideResetModal()">Annuler</button>
+                <button class="modal-btn confirm" onclick="resetAll()">Réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // État de l'application
+        let currentUser = null;
+        let votingEnabled = false;
+        let questions = [];
+        let connectedUsers = new Map();
+        let userVotes = new Map();
+        let sessionId = null;
+        let lastUpdate = new Date();
+
+        // Chargement des données depuis le localStorage
+        function loadFromStorage() {
+            const savedQuestions = localStorage.getItem('questionsvotes_questions');
+            const savedVoting = localStorage.getItem('questionsvotes_voting');
+            const savedUsers = localStorage.getItem('questionsvotes_users');
+            const savedUserVotes = localStorage.getItem('questionsvotes_uservotes');
+            
+            if (savedQuestions) {
+                questions = JSON.parse(savedQuestions);
+            }
+            
+            if (savedVoting) {
+                votingEnabled = savedVoting === 'true';
+            }
+
+            if (savedUsers) {
+                const users = JSON.parse(savedUsers);
+                const now = Date.now();
+                users.forEach(user => {
+                    if (now - user.timestamp < 30000) {
+                        connectedUsers.set(user.id, user);
+                    }
+                });
+            }
+
+            if (savedUserVotes) {
+                const votes = JSON.parse(savedUserVotes);
+                userVotes = new Map(Object.entries(votes));
+            }
+        }
+
+        // Sauvegarde dans le localStorage
+        function saveToStorage() {
+            localStorage.setItem('questionsvotes_questions', JSON.stringify(questions));
+            localStorage.setItem('questionsvotes_voting', votingEnabled);
+            
+            const usersArray = Array.from(connectedUsers.values());
+            localStorage.setItem('questionsvotes_users', JSON.stringify(usersArray));
+            
+            const votesObject = Object.fromEntries(userVotes);
+            localStorage.setItem('questionsvotes_uservotes', JSON.stringify(votesObject));
+        }
+
+        // Nettoyer les utilisateurs inactifs
+        function cleanupInactiveUsers() {
+            const now = Date.now();
+            let changed = false;
+            
+            for (const [userId, userData] of connectedUsers.entries()) {
+                if (now - userData.timestamp > 30000) {
+                    connectedUsers.delete(userId);
+                    changed = true;
+                }
+            }
+            
+            if (changed) {
+                saveToStorage();
+                updateUI();
+            }
+        }
+
+        // Mettre à jour la présence de l'utilisateur
+        function updateUserPresence() {
+            if (currentUser) {
+                const userData = {
+                    id: sessionId,
+                    name: currentUser,
+                    isAdmin: currentUser === 'admin',
+                    timestamp: Date.now()
+                };
+                connectedUsers.set(sessionId, userData);
+                saveToStorage();
+                updateUI();
+            }
+        }
+
+        // Initialisation
+        loadFromStorage();
+        sessionId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+
+        // Mise à jour périodique
+        setInterval(() => {
+            cleanupInactiveUsers();
+            if (currentUser) {
+                updateUserPresence();
+            }
+            loadFromStorage();
+            updateUI();
+        }, 5000);
+
+        // Éléments DOM
+        const userInfo = document.getElementById('userInfo');
+        const adminPanel = document.getElementById('adminPanel');
+        const voteToggle = document.getElementById('voteToggle');
+        const voteStatus = document.getElementById('voteStatus');
+        const questionInput = document.getElementById('questionInput');
+        const askQuestionBtn = document.getElementById('askQuestionBtn');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const usersContainer = document.getElementById('usersContainer');
+        const onlineCount = document.getElementById('onlineCount');
+        const onlineUsersCount = document.getElementById('onlineUsersCount');
+        const questionsCount = document.getElementById('questionsCount');
+        const lastUpdateElement = document.getElementById('lastUpdate');
+        const resetModal = document.getElementById('resetModal');
+        const closeAllVotesBtn = document.getElementById('closeAllVotesBtn');
+
+        // Fonctions pour le modal
+        window.showResetModal = function() {
+            if (currentUser === 'admin') {
+                resetModal.style.display = 'flex';
+            }
+        };
+
+        window.hideResetModal = function() {
+            resetModal.style.display = 'none';
+        };
+
+        // Fermer tous les votes
+        window.closeAllVotes = function() {
+            if (currentUser === 'admin') {
+                questions.forEach(question => {
+                    question.votes = 0;
+                    question.voters = [];
+                    question.highlighted = false;
+                });
+                userVotes.clear();
+                saveToStorage();
+                updateUI();
+                alert('Tous les votes ont été remis à zéro !');
+            }
+        };
+
+        // Réinitialiser tout
+        window.resetAll = function() {
+            if (currentUser === 'admin') {
+                questions = [];
+                userVotes.clear();
+                votingEnabled = false;
+                if (voteToggle) {
+                    voteToggle.checked = false;
+                }
+                saveToStorage();
+                hideResetModal();
+                updateUI();
+                alert('Toutes les questions et votes ont été réinitialisés !');
+            }
+        };
+
+        // Supprimer une question
+        window.deleteQuestion = function(questionId) {
+            if (currentUser === 'admin') {
+                if (confirm('Êtes-vous sûr de vouloir supprimer cette question ?')) {
+                    questions = questions.filter(q => q.id !== questionId);
+                    
+                    // Nettoyer les votes des utilisateurs pour cette question
+                    for (const [userId, votedQuestionId] of userVotes.entries()) {
+                        if (votedQuestionId === questionId) {
+                            userVotes.delete(userId);
+                        }
+                    }
+                    
+                    saveToStorage();
+                    updateUI();
+                }
+            }
+        };
+
+        // Mise à jour de l'interface utilisateur
+        function updateUI() {
+            const onlineUsers = connectedUsers.size;
+            onlineCount.textContent = onlineUsers;
+            onlineUsersCount.textContent = `(${onlineUsers})`;
+
+            lastUpdateElement.textContent = `Dernière mise à jour : ${new Date().toLocaleTimeString()}`;
+
+            if (currentUser) {
+                userInfo.innerHTML = `
+                    <div class="current-user">
+                        <div class="user-badge ${currentUser === 'admin' ? 'admin' : 'user'}">
+                            ${currentUser === 'admin' ? '👑' : '👤'} ${currentUser}
+                        </div>
+                        <button class="logout-btn" onclick="logout()">Déconnexion</button>
+                    </div>
+                `;
+                
+                if (currentUser === 'admin') {
+                    adminPanel.style.display = 'block';
+                    voteToggle.checked = votingEnabled;
+                    voteStatus.textContent = votingEnabled ? 'Votes ouverts' : 'Votes fermés';
+                    voteStatus.className = 'vote-status ' + (votingEnabled ? 'status-open' : 'status-closed');
+                    
+                    // Mettre à jour le texte du bouton fermer tous les votes
+                    if (closeAllVotesBtn) {
+                        closeAllVotesBtn.textContent = questions.some(q => q.votes > 0) 
+                            ? '🔒 Remettre les votes à zéro' 
+                            : '🔒 Aucun vote à remettre';
+                    }
+                } else {
+                    adminPanel.style.display = 'none';
+                }
+            } else {
+                userInfo.innerHTML = `
+                    <div class="login-form">
+                        <input type="text" id="usernameInput" placeholder="Nom d'utilisateur" maxlength="30">
+                        <button onclick="login()">Se connecter</button>
+                    </div>
+                `;
+                adminPanel.style.display = 'none';
+            }
+
+            askQuestionBtn.disabled = !currentUser;
+            displayQuestions();
+            displayConnectedUsers();
+        }
+
+        // Connexion
+        window.login = function() {
+            const usernameInput = document.getElementById('usernameInput');
+            const username = usernameInput.value.trim();
+            
+            if (username) {
+                currentUser = username;
+                updateUserPresence();
+                updateUI();
+            }
+        };
+
+        // Déconnexion
+        window.logout = function() {
+            connectedUsers.delete(sessionId);
+            currentUser = null;
+            saveToStorage();
+            updateUI();
+        };
+
+        // Gestion du toggle de vote
+        if (voteToggle) {
+            voteToggle.addEventListener('change', function(e) {
+                if (currentUser === 'admin') {
+                    votingEnabled = e.target.checked;
+                    voteStatus.textContent = votingEnabled ? 'Votes ouverts' : 'Votes fermés';
+                    voteStatus.className = 'vote-status ' + (votingEnabled ? 'status-open' : 'status-closed');
+                    saveToStorage();
+                    displayQuestions();
+                }
+            });
+        }
+
+        // Poser une question
+        askQuestionBtn.addEventListener('click', function() {
+            if (!currentUser) {
+                alert('Vous devez être connecté pour poser une question.');
+                return;
+            }
+
+            const questionText = questionInput.value.trim();
+            
+            if (questionText) {
+                const newQuestion = {
+                    id: Date.now(),
+                    text: questionText,
+                    author: currentUser,
+                    authorId: sessionId,
+                    votes: 0,
+                    voters: [],
+                    timestamp: new Date().toLocaleString(),
+                    highlighted: false
+                };
+                
+                questions.push(newQuestion);
+                questionInput.value = '';
+                saveToStorage();
+                updateUserPresence();
+                displayQuestions();
+            }
+        });
+
+        // Voter pour une question
+        window.voteForQuestion = function(questionId) {
+            if (!currentUser) {
+                alert('Vous devez être connecté pour voter.');
+                return;
+            }
+
+            if (!votingEnabled) {
+                alert('Les votes sont actuellement fermés.');
+                return;
+            }
+
+            const question = questions.find(q => q.id === questionId);
+            if (!question) return;
+
+            if (question.voters && question.voters.includes(sessionId)) {
+                alert('Vous avez déjà voté pour cette question !');
+                return;
+            }
+
+            question.votes++;
+            
+            if (!question.voters) {
+                question.voters = [];
+            }
+            question.voters.push(sessionId);
+            
+            userVotes.set(sessionId, questionId);
+            
+            question.highlighted = question.votes >= 5;
+            
+            questions.sort((a, b) => b.votes - a.votes);
+            
+            saveToStorage();
+            updateUserPresence();
+            displayQuestions();
+        };
+
+        // Afficher les questions
+        function displayQuestions() {
+            if (questions.length === 0) {
+                questionsContainer.innerHTML = '<div class="no-questions">Aucune question pour le moment. Soyez le premier à poser une question !</div>';
+                questionsCount.textContent = '(0)';
+                return;
+            }
+
+            questionsCount.textContent = `(${questions.length})`;
+            let html = '';
+            
+            questions.forEach(question => {
+                const hasVoted = question.voters && question.voters.includes(sessionId);
+                const voteButtonClass = hasVoted ? 'vote-btn voted' : 'vote-btn';
+                const voteButtonText = hasVoted ? '✓ Voté' : 'Voter';
+                
+                html += `
+                    <div class="question-item ${question.highlighted ? 'highlighted' : ''}">
+                        <div class="question-content">
+                            <div class="question-text">${question.text}</div>
+                            <div class="question-votes">
+                                <span class="vote-count">${question.votes}</span>
+                                <button class="${voteButtonClass}" 
+                                        onclick="voteForQuestion(${question.id})"
+                                        ${!currentUser || !votingEnabled || hasVoted ? 'disabled' : ''}>
+                                    ${voteButtonText}
+                                </button>
+                                ${currentUser === 'admin' ? `
+                                    <button class="delete-btn" onclick="deleteQuestion(${question.id})">
+                                        🗑️ Supprimer
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="question-meta">
+                            <span>👤 ${question.author}</span>
+                            <span>📅 ${question.timestamp}</span>
+                            ${question.highlighted ? '<span class="highlight-badge">🌟 Mise en avant</span>' : ''}
+                        </div>
+                        <div class="voters-list">
+                            👥 ${question.voters ? question.voters.length : 0} personne(s) ont voté
+                        </div>
+                    </div>
+                `;
+            });
+
+            questionsContainer.innerHTML = html;
+        }
+
+        // Afficher les utilisateurs connectés
+        function displayConnectedUsers() {
+            if (connectedUsers.size === 0) {
+                usersContainer.innerHTML = '<div class="no-questions">Aucun utilisateur connecté</div>';
+                return;
+            }
+
+            let html = '';
+            const usersArray = Array.from(connectedUsers.values()).sort((a, b) => {
+                if (a.isAdmin) return -1;
+                if (b.isAdmin) return 1;
+                return 0;
+            });
+
+            usersArray.forEach(user => {
+                const initial = user.name.charAt(0).toUpperCase();
+                html += `
+                    <div class="user-item">
+                        <div class="user-avatar" style="background: ${user.isAdmin ? '#ff4757' : '#667eea'}">
+                            ${initial}
+                        </div>
+                        <div class="user-name">
+                            ${user.name}
+                            ${user.id === sessionId ? ' (vous)' : ''}
+                        </div>
+                        ${user.isAdmin ? '<span class="admin-tag">Admin</span>' : ''}
+                    </div>
+                `;
+            });
+
+            usersContainer.innerHTML = html;
+        }
+
+        // Initialisation
+        updateUI();
+
+        // Vérifier les questions à mettre en avant
+        setInterval(() => {
+            let needsUpdate = false;
+            questions.forEach(question => {
+                const shouldBeHighlighted = question.votes >= 5;
+                if (question.highlighted !== shouldBeHighlighted) {
+                    question.highlighted = shouldBeHighlighted;
+                    needsUpdate = true;
+                }
+            });
+            
+            if (needsUpdate) {
+                questions.sort((a, b) => b.votes - a.votes);
+                saveToStorage();
+                displayQuestions();
+            }
+        }, 5000);
+
+        // Écouter les changements dans d'autres onglets
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'questionsvotes_questions' || e.key === 'questionsvotes_users' || e.key === 'questionsvotes_voting') {
+                loadFromStorage();
+                updateUI();
+            }
+        });
+
+        // Fermer le modal en cliquant en dehors
+        window.onclick = function(event) {
+            if (event.target === resetModal) {
+                hideResetModal();
+            }
+        };
+    </script>
+</body>
+</html>
